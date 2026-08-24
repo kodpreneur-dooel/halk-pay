@@ -2,17 +2,17 @@
 
 namespace Codepreneur\HalkPayGateway\Data;
 
-class CallbackResult
+readonly class CallbackResult
 {
     /**
      * @param array<string, mixed> $payload
      */
     public function __construct(
-        public readonly string $oid,
-        public readonly bool   $successful,
-        public readonly string $status,
-        public readonly mixed  $reference,
-        public readonly array  $payload,
+        public string $oid,
+        public bool   $successful,
+        public string $status,
+        public mixed  $reference,
+        public array  $payload,
     )
     {
     }

@@ -3,9 +3,11 @@
 namespace Codepreneur\HalkPayGateway;
 
 use Codepreneur\HalkPayGateway\Contracts\CallbackProcessor;
+use Codepreneur\HalkPayGateway\Contracts\HashGenerator;
 use Codepreneur\HalkPayGateway\Contracts\InstallmentResolver;
 use Codepreneur\HalkPayGateway\Contracts\TransactionReferenceResolver;
 use Codepreneur\HalkPayGateway\Http\Middleware\ValidateHalkPayCallbackHash;
+use Codepreneur\HalkPayGateway\Support\HashV3;
 use Codepreneur\HalkPayGateway\Support\NullCallbackProcessor;
 use Codepreneur\HalkPayGateway\Support\NullTransactionReferenceResolver;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,7 @@ class HalkPayGatewayServiceProvider extends PackageServiceProvider
 
     public function packageRegistered(): void
     {
+        $this->app->bind(HashGenerator::class, HashV3::class);
         $this->app->bind(TransactionReferenceResolver::class, fn() => new NullTransactionReferenceResolver);
         $this->app->bind(InstallmentResolver::class, fn($app) => $app->make(TransactionReferenceResolver::class));
         $this->app->bind(CallbackProcessor::class, fn() => new NullCallbackProcessor);

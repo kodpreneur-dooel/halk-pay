@@ -1,0 +1,6 @@
+providers:
+    - Laravel\Boost\BoostServiceProvider
+
+env:
+    - APP_ENV=local
+    - APP_DEBUG=(true)

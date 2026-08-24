@@ -4,9 +4,9 @@ namespace Codepreneur\HalkPayGateway\Events;
 
 use Codepreneur\HalkPayGateway\Data\CallbackResult;
 
-class HalkPayCallbackReceived
+readonly class HalkPayCallbackReceived
 {
-    public function __construct(public readonly CallbackResult $result)
+    public function __construct(public CallbackResult $result)
     {
     }
 }

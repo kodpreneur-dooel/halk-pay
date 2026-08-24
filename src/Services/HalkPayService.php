@@ -2,17 +2,31 @@
 
 namespace Codepreneur\HalkPayGateway\Services;
 
+use Codepreneur\HalkPayGateway\Contracts\HashGenerator;
+use Codepreneur\HalkPayGateway\Support\HashV3;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class HalkPayService
 {
+    private readonly HashGenerator $hashGenerator;
+
+    public function __construct(HashGenerator $hashGenerator = new HashV3)
+    {
+        $this->hashGenerator = $hashGenerator;
+    }
+
     /**
      * @param array<string, string|int|float|null> $overrides
      * @return array<string, string|int|float|null>
      */
     public function buildPayload(array $overrides = []): array
     {
-        $storeKey = config('halkpay.store_key');
+        $storeKey = (string)config('halkpay.store_key');
+
+        if ($storeKey === '') {
+            throw new RuntimeException('HalkPay store key is not configured.');
+        }
 
         $defaults = [
             'amount' => '0.00',
@@ -34,18 +48,13 @@ class HalkPayService
 
         $params = array_merge($defaults, $overrides);
 
-        $hashOrder = [
-            'amount', 'BillToName', 'callbackUrl', 'clientId', 'currency', 'failUrl', 'hashAlgorithm',
-            'Instalment', 'lang', 'oid', 'okUrl', 'refreshtime', 'rnd', 'storetype', 'TranType',
-        ];
-
-        $hashString = '';
-        foreach ($hashOrder as $key) {
-            $hashString .= ($params[$key] ?? '') . '|';
+        foreach (array_keys($params) as $parameterName) {
+            if (in_array(strtolower($parameterName), ['hash', 'storekey'], true)) {
+                unset($params[$parameterName]);
+            }
         }
 
-        $hashString = rtrim($hashString, '|') . '|' . $storeKey;
-        $params['hash'] = base64_encode(hash('sha512', $hashString, true));
+        $params['hash'] = $this->hashGenerator->generate($params, $storeKey);
 
         return $params;
     }
@@ -60,52 +69,12 @@ class HalkPayService
      */
     public function verifyCallbackHash(array $payload): bool
     {
-        $hash = trim((string)($payload['HASH'] ?? ''));
-        $hashParams = trim((string)($payload['HASHPARAMS'] ?? ''));
-
-        if ($hash === '' || $hashParams === '') {
-            return false;
-        }
-
-        $storeKey = trim((string)config('halkpay.store_key'));
+        $storeKey = (string)config('halkpay.store_key');
 
         if ($storeKey === '') {
             return false;
         }
 
-        $hashParamsVal = $this->buildHashParamsValue($payload, $hashParams);
-
-        if ($hashParamsVal === '') {
-            return false;
-        }
-
-        $computed = base64_encode(
-            hash('sha512', $hashParamsVal . $storeKey, true)
-        );
-
-        return hash_equals($computed, $hash);
-    }
-
-    /**
-     * HALKPAY sends HASHPARAMS as a separator-delimited field list, often with a trailing separator.
-     *
-     * @param array<string, mixed> $payload
-     */
-    private function buildHashParamsValue(array $payload, string $hashParams): string
-    {
-        $delimiter = str_contains($hashParams, ':') ? ':' : '|';
-        $keys = array_filter(explode($delimiter, $hashParams), static fn(string $key): bool => $key !== '');
-
-        if ($keys === []) {
-            return '';
-        }
-
-        $hashParamsVal = '';
-
-        foreach ($keys as $key) {
-            $hashParamsVal .= (string)($payload[$key] ?? '');
-        }
-
-        return $hashParamsVal;
+        return $this->hashGenerator->verify($payload, $storeKey);
     }
 }
