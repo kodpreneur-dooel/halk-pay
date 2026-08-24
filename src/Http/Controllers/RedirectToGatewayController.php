@@ -3,10 +3,10 @@
 namespace Codepreneur\HalkPayGateway\Http\Controllers;
 
 use Codepreneur\HalkPayGateway\Services\HalkPayService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
 
 class RedirectToGatewayController extends Controller
 {
