@@ -8,7 +8,7 @@ Reusable Laravel package for HalkPay 3D Hosted gateway integrations.
 composer require codepreneur/halk-pay
 ```
 
-> Supports Laravel 11/12 and PHP 8.2+.
+> Supports Laravel 12 and 13 on PHP 8.4+.
 
 ## Package development structure
 
@@ -26,6 +26,16 @@ composer test
 composer analyse
 composer format
 ```
+
+Laravel Boost is available for package development through Orchestra Testbench:
+
+```bash
+vendor/bin/testbench boost:mcp
+```
+
+The repository includes Boost MCP and instruction configuration for both Claude Code (`.mcp.json` and `CLAUDE.md`) and
+Codex (`.codex/config.toml` and
+`AGENTS.md`).
 
 ## Setup (works in any Laravel project)
 
@@ -114,9 +124,9 @@ This lets callback responses render any Blade view in your app.
 - Callback hash validation is built in (`HASHPARAMS`, `HASHPARAMSVAL`, `HASH` + `store_key`)
 - Middleware alias: `halkpay.hash`
 - Callback `response_mode` supports:
-  - `json`
-  - `redirect`
-  - `view`
+    - `json`
+    - `redirect`
+    - `view`
 
 ## Universal integration points
 
