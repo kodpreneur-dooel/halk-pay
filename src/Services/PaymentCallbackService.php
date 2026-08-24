@@ -10,11 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
 
-class PaymentCallbackService
+readonly class PaymentCallbackService
 {
     public function __construct(
-        private readonly TransactionReferenceResolver $resolver,
-        private readonly CallbackProcessor            $processor,
+        private TransactionReferenceResolver $resolver,
+        private CallbackProcessor            $processor,
     )
     {
     }

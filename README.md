@@ -121,7 +121,10 @@ This lets callback responses render any Blade view in your app.
 
 ## Callback handling and security
 
-- Callback hash validation is built in (`HASHPARAMS`, `HASHPARAMSVAL`, `HASH` + `store_key`)
+- Request signing and callback verification implement NestPay Hash Version 3.
+- Every posted parameter is hashed in natural, case-insensitive name order, including empty values.
+- `hash`, `encoding`, and `storeKey` are excluded; pipe and backslash characters are escaped.
+- Custom hosted-payment fields passed to `buildPayload()` are included automatically.
 - Middleware alias: `halkpay.hash`
 - Callback `response_mode` supports:
     - `json`
